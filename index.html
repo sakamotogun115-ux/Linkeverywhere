@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LINE 對話連結整理表</title>
+<style>
+  :root {
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --blue-dark: #0C447C;
+    --teal-light: #E1F5EE;
+    --teal-dark: #085041;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --amber-light: #FAEEDA;
+    --amber-dark: #633806;
+    --gray-light: #F1EFE8;
+    --gray-dark: #444441;
+    --coral-light: #FAECE7;
+    --coral-dark: #712B13;
+    --pink-light: #FBEAF0;
+    --pink-dark: #72243E;
+    --green-light: #EAF3DE;
+    --green-dark: #27500A;
+    --red-light: #FCEBEB;
+    --red-dark: #A32D2D;
+    --border: #E0DED6;
+    --bg: #FFFFFF;
+    --bg-secondary: #F7F6F2;
+    --text: #1A1A18;
+    --text-muted: #6B6A65;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .header {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2rem 1.5rem;
+  }
+  .header-inner { max-width: 1100px; margin: 0 auto; }
+  .header h1 { font-size: 22px; font-weight: 600; color: var(--text); margin-bottom: .4rem; }
+  .header p { font-size: 14px; color: var(--text-muted); line-height: 1.6; }
+  .meta { display: flex; gap: 1.5rem; margin-top: .8rem; flex-wrap: wrap; }
+  .meta span { font-size: 13px; color: var(--text-muted); }
+  .meta strong { color: var(--text); font-weight: 500; }
+
+  /* Main */
+  .main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+
+  /* Category cards */
+  .cat-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .cat-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .7rem 1rem;
+    cursor: pointer;
+    transition: all .15s;
+    text-align: center;
+  }
+  .cat-card:hover { border-color: var(--blue); }
+  .cat-card.active { background: var(--blue-light); border-color: var(--blue); }
+  .cat-card .cat-count { font-size: 22px; font-weight: 600; color: var(--blue); }
+  .cat-card.active .cat-count { color: var(--blue-dark); }
+  .cat-card .cat-name { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Search */
+  .toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap { position: relative; flex: 1; min-width: 200px; }
+  .search-wrap input {
+    width: 100%;
+    padding: 8px 12px 8px 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border .15s;
+  }
+  .search-wrap input:focus { border-color: var(--blue); }
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-size: 15px;
+    pointer-events: none;
+  }
+  .result-count { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+  /* Table */
+  .tbl-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    background: var(--bg-secondary);
+    padding: 11px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+    letter-spacing: .03em;
+    text-transform: uppercase;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #FAFAF8; }
+  td { padding: 12px 14px; vertical-align: top; font-size: 14px; line-height: 1.6; }
+
+  /* Col widths */
+  .col-cat  { width: 100px; }
+  .col-name { width: 180px; }
+  .col-date { width: 80px; }
+  .col-sum  { }
+  .col-link { width: 90px; }
+
+  /* Category badge */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+  .b-scholarship { background: var(--blue-light);   color: var(--blue-dark); }
+  .b-visa        { background: var(--teal-light);   color: var(--teal-dark); }
+  .b-program     { background: var(--purple-light); color: var(--purple-dark); }
+  .b-work        { background: var(--amber-light);  color: var(--amber-dark); }
+  .b-career      { background: var(--blue-light);   color: #185FA5; }
+  .b-ai          { background: var(--green-light);  color: var(--green-dark); }
+  .b-web3        { background: var(--coral-light);  color: var(--coral-dark); }
+  .b-ot          { background: var(--coral-light);  color: #993C1D; }
+  .b-event       { background: var(--pink-light);   color: var(--pink-dark); }
+  .b-social      { background: var(--gray-light);   color: var(--gray-dark); }
+
+  .new-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: #FAEEDA;
+    color: #854F0B;
+    margin-left: 5px;
+    vertical-align: middle;
+    font-weight: 500;
+  }
+
+  .name-cell { font-weight: 500; color: var(--text); }
+  .date-cell { font-size: 12px; color: var(--text-muted); }
+  .sum-cell  { font-size: 13px; color: #3A3A38; }
+
+  .link-btn {
+    display: inline-block;
+    padding: 5px 10px;
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .15s;
+  }
+  .link-btn:hover { background: #C5DCEF; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 700px) {
+    .header, .main { padding-left: 1rem; padding-right: 1rem; }
+    .col-date { display: none; }
+    .cat-cards { grid-template-columns: repeat(3, 1fr); }
+    td, th { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <h1>📋 LINE 對話連結整理表</h1>
+    <p>整理自 LINE 對話紀錄，涵蓋留學、獎學金、簽證移民、職涯轉職、AI 科技、Web3 等主題連結。</p>
+    <div class="meta">
+      <span>🗂 來源 <strong>段品君 × 劉孟樺 LINE 對話</strong></span>
+      <span>📅 整理時間 <strong>2026 年 4 月</strong></span>
+      <span>🔗 連結總數 <strong id="total-count">0</strong> 筆</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <!-- Category summary cards -->
+  <div class="cat-cards" id="cat-cards"></div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search" placeholder="搜尋關鍵字（名稱、摘要）…" oninput="applyFilters()">
+    </div>
+    <span class="result-count" id="result-count"></span>
+  </div>
+
+  <!-- Table -->
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-cat">類別</th>
+          <th class="col-name">名稱</th>
+          <th class="col-date">日期</th>
+          <th class="col-sum">重點摘要</th>
+          <th class="col-link">連結</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer>整理工具：Claude（Anthropic）· 內容來源：LINE 對話紀錄 · 僅供個人學習參考使用</footer>
+
+<script>
+const data = [
+  // ── 獎學金 ──
+  {cat:"scholarship",catLabel:"獎學金",name:"青年百億海外圓夢基金計畫",date:"2026.02.02",isNew:false,
+   summary:"教育部青年發展署主辦，15–30 歲台灣青年適用。分「築夢工場組」（自主提案）與「海外翱翔組」（參與國際組織見習），每案最高補助 150 萬元。第二梯次報名截止 2026/5/15。",
+   url:"https://twpathfinder.org/"},
+  {cat:"scholarship",catLabel:"獎學金",name:"學海飛颺獎學金",date:"2026.02.02",isNew:false,
+   summary:"教育部補助在校成績優良大學生出國研修，保障每人至少 5 萬元，最高約 13 萬元。需語言證明（托福 79 / 雅思 6.0 以上）及留學計畫。115 學年申請截止 2026 年 3 月。",
+   url:"https://www.studyabroad.moe.gov.tw/new/index/brochure/batch/1/planType/1/page/1"},
+  {cat:"scholarship",catLabel:"獎學金",name:"Erasmus+ 歐盟聯合碩士計畫（EMJMD）",date:"2026.02.05",isNew:false,
+   summary:"歐盟最大跨國高教交流計畫，全額獎學金每學年最高 25,000 歐元，含學費、生活費、旅費。通常每年 1–2 月截止申請。未獲全額者可申請「教育部歐盟獎學金」（16,000 美元 / 2 年）作為補充。",
+   url:"https://www.eutw.org.tw/erasmus/page_07.php"},
+  {cat:"scholarship",catLabel:"獎學金",name:"Threads – Fulbright Taiwan",date:"2026.02.10",isNew:false,
+   summary:"傅爾布萊特計畫台灣分部 Threads 帳號，分享美台交流獎學金最新資訊，提供台灣學生赴美研究或留學的補助機會。",
+   url:"https://www.threads.com/@fulbrighttaiwan/post/DUIT3vjDo6s"},
+
+  // ── 留學／交換 ──
+  {cat:"program",catLabel:"留學/交換",name:"台大國際交換學生計畫",date:"2026.02.02",isNew:false,
+   summary:"台大與全球 67 個國家 807 所姐妹校合作，提供超過 1,100 個交換名額，可申請 1 至 2 學期，需通過校內甄選及語言門檻。",
+   url:"https://studyabroad.ntu.edu.tw/exchange-student/"},
+  {cat:"program",catLabel:"留學/交換",name:"台大海外教育博覽會（Expo）",date:"2026.02.02",isNew:false,
+   summary:"台大每年舉辦的海外教育資訊展，提供各交換國家和學校的詳細介紹，以及獎學金、出國資訊說明會等。",
+   url:"https://studyabroadexpo.ntu.edu.tw/en"},
+  {cat:"program",catLabel:"留學/交換",name:"台大海外教育計畫 Instagram",date:"2026.02.02",isNew:false,
+   summary:"台大國際事務處官方 Instagram，定期更新交換學生申請資訊、截止日期及學生心得分享。",
+   url:"https://www.instagram.com/ntu_studyabroad"},
+  {cat:"program",catLabel:"留學/交換",name:"台大心理系 – 出國交換心得",date:"2026.02.02",isNew:false,
+   summary:"台大心理系學生出國交換的心得分享頁面（2015 年），記錄交換申請流程、海外學習體驗與生活感想，對想選擇心理相關交換的學生有參考價值。",
+   url:"http://www.psy.ntu.edu.tw/circulations/201507/activity.html"},
+  {cat:"program",catLabel:"留學/交換",name:"逢甲大學 × RMIT 商學雙學士學程",date:"2026.02.26",isNew:false,
+   summary:"2+2 雙學位：大一二在逢甲，大三四赴澳洲墨爾本 RMIT 商學院。最快 3.5 年取得台澳雙學位，畢業後可申請 PSW 2 年工作簽。語言門檻：托福 iBT 79 / 雅思 6.5。",
+   url:"https://istm.fcu.edu.tw/rmitprogram/"},
+  {cat:"program",catLabel:"留學/交換",name:"Threads – erinmerylstudy（留學心得）",date:"新增",isNew:true,
+   summary:"近 7,000 粉絲的留學心得分享帳號，可能涵蓋英國或歐洲留學生活體驗，適合有出國讀書規劃的學生參考。",
+   url:"https://www.threads.com/@erinmerylstudy/post/DT5mKxSinCd"},
+  {cat:"program",catLabel:"留學/交換",name:"Threads – haoyulikedat_（留學心得）",date:"新增",isNew:true,
+   summary:"分享海外生活或留學體驗的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@haoyulikedat_/post/DUBQHjsE_BC"},
+  {cat:"program",catLabel:"留學/交換",name:"Threads – deanlaoshi（美國名校資源）",date:"新增",isNew:true,
+   summary:"「Dean Oh」Threads 帳號，專門整理美國名校免費線上課程、留學申請建議及國際學生必備資源，適合有意申請美國大學或研究所的學生。",
+   url:"https://www.threads.com/@deanlaoshi/post/DXVRcASEicZ"},
+  {cat:"program",catLabel:"留學/交換",name:"Threads – yijhe_li（留學/職涯）",date:"2026.02.27",isNew:false,
+   summary:"分享留學或職涯規劃的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@yijhe_li/post/DVN-P8zjE-F"},
+  {cat:"program",catLabel:"留學/交換",name:"YouTube – 心理諮商留學申請分享",date:"新增",isNew:true,
+   summary:"YouTube 影片，分享申請心理諮商系所（台灣或美國）的完整經驗，包含非本科生如何準備、考試、面試技巧等，對有意就讀心理諮商的學生很有參考價值。",
+   url:"https://www.youtube.com/watch?v=2lrf80h1MNk"},
+
+  // ── 簽證／移民 ──
+  {cat:"visa",catLabel:"簽證/移民",name:"澳洲技術移民職業清單（SOL）",date:"2026.02.01",isNew:false,
+   summary:"澳洲政府定期更新的移民職業清單，護理、心理、社工、職能治療等助人相關職業均在清單內，可透過 189 / 190 / 491 等技術簽證申請移民。",
+   url:"https://cn.visaenvoy.com/skilled-occupation-list/"},
+  {cat:"visa",catLabel:"簽證/移民",name:"泰國數位遊牧簽證（DTV）",date:"2026.02.02",isNew:false,
+   summary:"泰國推出的「目的地泰國簽證」，有效期 5 年，費用約 11,000 泰銖，每 180 天須離境一次。適合遠端工作者；台灣申請須親赴泰國領事館面試並提交財力證明。",
+   url:"https://tteo.thaiembassy.org/cn/publicservice/"},
+
+  // ── 工作／職業 ──
+  {cat:"work",catLabel:"工作/職業",name:"美國護理師移民指南",date:"2026.02.01",isNew:false,
+   summary:"介紹台灣護理師赴美工作、移民的流程，包含執照認證（NCLEX-RN）、簽證申請、薪資待遇等實用資訊。",
+   url:"https://atlas.com.tw/american-nurse/"},
+  {cat:"work",catLabel:"工作/職業",name:"台灣職能治療學會 – 養成教育",date:"2026.02.01",isNew:false,
+   summary:"台灣職能治療學會官網，提供職能治療師的養成教育介紹、考照資格、繼續教育等資訊，適合有興趣從事職能治療的學生參考。",
+   url:"https://www.ot.org.tw/?action=formation_education&id=21"},
+  {cat:"work",catLabel:"工作/職業",name:"澳洲 UNIQLO 中文職缺（Canberra）",date:"2026.02.10",isNew:false,
+   summary:"澳洲 Jora 求職網站上的 UNIQLO 堪培拉職缺，徵具中文能力的員工，適合有澳洲工作簽的台灣人參考。",
+   url:"https://au.jora.com/job/Notify-Me-UNIQLO-a5376008bf65eef85863904fc1ca1ea5"},
+
+  // ── 職涯／轉職 ──
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – pivotsofteng（矽谷軟體工程師）",date:"新增",isNew:true,
+   summary:"「半路工程師在矽谷」帳號，分享非本科生轉職軟體工程師的心路歷程、矽谷職場見聞及人才互助網絡，對有意轉職科技業或赴美工作的人很有參考價值。",
+   url:"https://www.threads.com/@pivotsofteng/post/DVAj-DSjmk3"},
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – murmuemail（電子報行銷）",date:"新增",isNew:true,
+   summary:"「默默看郵件」帳號，專注歐美電子報（Email Marketing）策略分享。內容涵蓋郵件到達率、Klaviyo 工具使用、訂閱名單建立等，適合有意從事數位行銷或自媒體的人。",
+   url:"https://www.threads.com/@murmuemail/post/DVDXsDTEvH6"},
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – brucelaiyung（澳洲職涯）",date:"新增",isNew:true,
+   summary:"分享澳洲生活或職涯相關資訊的 Threads 貼文，內容可能涉及澳洲求職、移民或打工度假心得。",
+   url:"https://www.threads.com/@brucelaiyung/post/DT8dIr4DGNK"},
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – janxwong（職涯分享）",date:"新增",isNew:true,
+   summary:"分享職涯或海外生活資訊的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@janxwong/post/DT8GiD_E7h4"},
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – ig4sean（海外求職）",date:"新增",isNew:true,
+   summary:"分享海外求職或職涯規劃的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@ig4sean/post/DUtJQEGkymQ"},
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – chacha_piggypiggy",date:"新增",isNew:true,
+   summary:"分享職涯或生活相關資訊的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@chacha_piggypiggy/post/DWba4iHEjFq"},
+  {cat:"career",catLabel:"職涯/轉職",name:"Threads – chao.marketing（行銷職涯）",date:"新增",isNew:true,
+   summary:"分享行銷或職涯相關資訊的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@chao.marketing/post/DWduZEik3HX"},
+
+  // ── AI／科技 ──
+  {cat:"ai",catLabel:"AI/科技",name:"Threads – AI鍛造所（ainnoforge）",date:"新增",isNew:true,
+   summary:"專注 AI 應用技巧的 Threads 帳號，分享如何把 AI 當成專業合作夥伴使用。強調「對 AI 的溝通態度決定系統穩定度」，提供 AI 工作流程優化的實用觀點。",
+   url:"https://www.threads.com/@ainnoforge/post/DTsamDxCjHN"},
+  {cat:"ai",catLabel:"AI/科技",name:"Threads – this.web（AI/科技資訊）",date:"新增",isNew:true,
+   summary:"分享 AI 或網路科技相關資訊的 Threads 帳號，具體內容需點入查看。",
+   url:"https://www.threads.com/@this.web/post/DV7hkDtkgJc"},
+  {cat:"ai",catLabel:"AI/科技",name:"Threads – tokami1919（AI/科技）",date:"新增",isNew:true,
+   summary:"分享 AI 或科技相關資訊的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@tokami1919/post/DWAhBK1k_f5"},
+  {cat:"ai",catLabel:"AI/科技",name:"Threads – aistarship（AI新創資訊）",date:"新增",isNew:true,
+   summary:"分享 AI 新創或科技趨勢的 Threads 帳號，可能涵蓋 AI Agent、矽谷最新動態、AI 工具使用等資訊。",
+   url:"https://www.threads.com/@aistarship/post/DWT4MoClIcz"},
+  {cat:"ai",catLabel:"AI/科技",name:"Instagram Reel – AI 工具教學",date:"新增",isNew:true,
+   summary:"Instagram 上關於 AI 工具使用的短影音，介紹如何運用 AI 提升工作或學習效率，需登入查看。",
+   url:"https://www.instagram.com/reel/DLzzcBXzj_W/"},
+
+  // ── Web3 ──
+  {cat:"web3",catLabel:"Web3",name:"Threads – viki_nan（Web3資訊）",date:"新增",isNew:true,
+   summary:"分享 Web3 / 加密貨幣相關資訊的 Threads 帳號，內容涵蓋區塊鏈趨勢、遠距工作機會及 Web3 職涯發展。",
+   url:"https://www.threads.com/@viki_nan.web3/post/DT48wKOD1ad"},
+  {cat:"web3",catLabel:"Web3",name:"Threads – web3oran（Web3職涯）",date:"新增",isNew:true,
+   summary:"分享 Web3 遠距工作與職涯資訊的 Threads 貼文。Web3 工作平均年薪超 10 萬美元，初階月薪約 2,000–4,000 美元，具中文能力的台灣人可在台遠距辦公。",
+   url:"https://www.threads.com/@web3oran/post/DVALtumErNi"},
+
+  // ── 活動／社群 ──
+  {cat:"event",catLabel:"活動/社群",name:"Accupass 活動報名",date:"2026.02.02",isNew:false,
+   summary:"Accupass 上的特定活動報名頁面，確切活動內容需點入查看（活動代碼 2601260415321183940118）。",
+   url:"https://www.accupass.com/event/2601260415321183940118"},
+  {cat:"event",catLabel:"活動/社群",name:"YouConf 活動報名平台",date:"2026.04.21",isNew:false,
+   summary:"YouConf.cc 是台灣的活動報名平台（YourSaaS），此連結指向某一特定活動的報名頁，確切活動主題需點入查看（可能為學術研討會或職涯講座）。",
+   url:"https://www.youconf.cc/sites/90819711058413687015/"},
+
+  // ── 社群媒體（整理為具體主題者） ──
+  {cat:"social",catLabel:"社群媒體",name:"Threads – 免費電影資源分享",date:"2026.02.02",isNew:false,
+   summary:"分享免費合法觀影資源的 Threads 貼文，彙整各平台可免費觀看的電影或影集連結。",
+   url:"https://www.threads.com/@happy.3clatte/post/DT5gdZFicGD"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – Jen Knows AU（澳洲資訊）",date:"2026.02.02",isNew:false,
+   summary:"分享澳洲生活、簽證、工作等實用資訊的 Threads 帳號，內容涵蓋在澳洲生活的眉眉角角。",
+   url:"https://www.threads.com/@jenknowsau/post/DUNpPRTE_tq"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – legend_krys（澳洲生活）",date:"2026.02.08",isNew:false,
+   summary:"分享澳洲或海外相關生活資訊的 Threads 貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@legend_krys/post/DQDw2mfEcrS"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – 台灣留學生協會（TASA）",date:"2026.03.01",isNew:false,
+   summary:"台灣留學生協會 Threads 帳號，分享海外台灣學生的最新資訊與活動，是留學生互助交流的平台。",
+   url:"https://www.threads.com/@tasa_tw/post/DVVI4mhEZkN"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – 陽明交大交換資訊",date:"2026.03.18",isNew:false,
+   summary:"陽明交通大學（NYCU）官方 Threads 貼文，分享出國交換相關資訊與申請時程。",
+   url:"https://www.threads.com/@nycu.taiwan/post/DV_Ic4SjVCK"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – 瑞典/北歐生活（@sweden_06_06）",date:"2026.03.06",isNew:false,
+   summary:"分享瑞典或北歐生活資訊的 Threads 貼文，可能涵蓋北歐移民、生活費、工作機會等。",
+   url:"https://www.threads.com/@sweden_06_06/post/DVgKXPQCdBz"},
+  {cat:"social",catLabel:"社群媒體",name:"Spotify Podcast",date:"2026.02.09",isNew:false,
+   summary:"Spotify 上的 Podcast 單集分享，具體主題需點入收聽（可能涉及海外生活或職涯主題）。",
+   url:"https://open.spotify.com/episode/6uPERCJ3TeWYwnL0b7UwWq"},
+  {cat:"social",catLabel:"社群媒體",name:"YouTube – 台大海外教育相關影片",date:"2026.02.02",isNew:false,
+   summary:"與台大海外教育或出國相關的 YouTube 影片分享，具體內容需點入觀看。",
+   url:"https://youtu.be/OIXSH42XjYA"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram Reel（2）",date:"新增",isNew:true,
+   summary:"Instagram 短影音，可能涉及海外生活、學習或職涯相關主題，需登入查看。",
+   url:"https://www.instagram.com/reel/DRCKNgiE4-r/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram Reel（3）",date:"新增",isNew:true,
+   summary:"Instagram 短影音，具體主題需登入查看。",
+   url:"https://www.instagram.com/reel/DQcLToHk-wu/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram Reel（4）",date:"新增",isNew:true,
+   summary:"Instagram 短影音，具體主題需登入查看。",
+   url:"https://www.instagram.com/reel/DRryc0xkQ_g/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DN7VJFMj）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，可能涵蓋海外留學或生活分享，需登入查看詳細內容。",
+   url:"https://www.instagram.com/p/DN7VJFMj2CM/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DP_BHE9k）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DP_BHE9k2RK/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUA2pbQ）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DUA2pbQFDol/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram Reel（DTj7PGZi）",date:"新增",isNew:true,
+   summary:"Instagram 短影音，可能涉及海外生活或職涯相關主題，需登入查看。",
+   url:"https://www.instagram.com/reel/DTj7PGZiu9t/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DTurnKr）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DTurnKrAZv1/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DNIug2B）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DNIug2BTPgQ/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUDkA3w）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DUDkA3wDxgt/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DTnReqQ）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DTnReqQioGk/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUVT8Sok）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，可能涉及海外生活或出國相關資訊，需登入查看。",
+   url:"https://www.instagram.com/p/DUVT8Sokw2q/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUVe5wJk）",date:"2026.02.06",isNew:false,
+   summary:"關於海外生活的 Instagram 圖文貼文，需登入查看詳細內容。",
+   url:"https://www.instagram.com/p/DUVe5wJk5Hp/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUX6lfX）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DUX6lfXkwCH/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUFsP-D）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DUFsP-DAR1S/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUYHF4d）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DUYHF4dARpW/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DUDqK_v）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DUDqK_vgPsq/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram Reel（DSSV-VIE）",date:"新增",isNew:true,
+   summary:"Instagram 短影音，可能涉及旅遊、海外生活或職涯相關主題，需登入查看。",
+   url:"https://www.instagram.com/reel/DSSV-VIEWbh/"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DVPzsaU）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DVPzsaUDAMA/"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – w._t.y（海外分享）",date:"新增",isNew:true,
+   summary:"Threads 上的海外生活或出國資訊分享貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@w._t.y/post/DVP2FAakr5C"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – k._.h._.0829（生活分享）",date:"新增",isNew:true,
+   summary:"Threads 上的生活或海外相關分享貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@k._.h._.0829/post/DVTvkXVkp_c"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – _nn0212_（生活/心情）",date:"新增",isNew:true,
+   summary:"Threads 上的生活或心情分享貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@_nn0212_/post/DV98Nq2iE_1"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram Reel（DVQMFFLi）",date:"新增",isNew:true,
+   summary:"Instagram 短影音，具體主題需登入查看。",
+   url:"https://www.instagram.com/reel/DVQMFFLiZnk/"},
+  {cat:"social",catLabel:"社群媒體",name:"Threads – xsgyzx（生活分享）",date:"新增",isNew:true,
+   summary:"Threads 上的生活或出國相關分享貼文，具體內容需點入查看。",
+   url:"https://www.threads.com/@xsgyzx/post/DW8X9YFkV7m"},
+  {cat:"social",catLabel:"社群媒體",name:"Instagram – 圖文貼文（DXY33aZk）",date:"新增",isNew:true,
+   summary:"Instagram 圖文貼文，最新分享，具體主題需登入查看。",
+   url:"https://www.instagram.com/p/DXY33aZko_J/"},
+];
+
+const catMeta = {
+  all:        {label:"全部",   emoji:"🗂"},
+  scholarship:{label:"獎學金", emoji:"🎓"},
+  program:    {label:"留學/交換",emoji:"✈️"},
+  visa:       {label:"簽證/移民",emoji:"🛂"},
+  work:       {label:"工作/職業",emoji:"💼"},
+  career:     {label:"職涯/轉職",emoji:"🚀"},
+  ai:         {label:"AI/科技", emoji:"🤖"},
+  web3:       {label:"Web3",   emoji:"🔗"},
+  event:      {label:"活動/社群",emoji:"📅"},
+  social:     {label:"社群媒體",emoji:"📱"},
+};
+
+let currentCat = "all";
+let searchQ = "";
+
+function getCounts() {
+  const counts = {all: data.length};
+  Object.keys(catMeta).forEach(k => {
+    if (k !== "all") counts[k] = data.filter(d => d.cat === k).length;
+  });
+  return counts;
+}
+
+function buildCatCards() {
+  const counts = getCounts();
+  const wrap = document.getElementById("cat-cards");
+  wrap.innerHTML = Object.entries(catMeta).map(([k,v]) =>
+    `<div class="cat-card ${k===currentCat?'active':''}" onclick="setCat('${k}')">
+      <div class="cat-count">${counts[k]||0}</div>
+      <div class="cat-name">${v.emoji} ${v.label}</div>
+    </div>`
+  ).join("");
+}
+
+function setCat(cat) {
+  currentCat = cat;
+  document.querySelectorAll(".cat-card").forEach((el,i) => {
+    const k = Object.keys(catMeta)[i];
+    el.classList.toggle("active", k === cat);
+  });
+  applyFilters();
+}
+
+function applyFilters() {
+  searchQ = document.getElementById("search").value.toLowerCase().trim();
+  let filtered = data;
+  if (currentCat !== "all") filtered = filtered.filter(d => d.cat === currentCat);
+  if (searchQ) filtered = filtered.filter(d =>
+    d.name.toLowerCase().includes(searchQ) ||
+    d.summary.toLowerCase().includes(searchQ) ||
+    d.catLabel.toLowerCase().includes(searchQ)
+  );
+  renderTable(filtered);
+}
+
+function renderTable(filtered) {
+  const tbody = document.getElementById("tbody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="5"><div class="empty">沒有符合條件的連結</div></td></tr>`;
+    document.getElementById("result-count").textContent = "0 筆";
+    return;
+  }
+  tbody.innerHTML = filtered.map(d => `
+    <tr>
+      <td class="col-cat"><span class="badge b-${d.cat}">${d.catLabel}</span></td>
+      <td class="col-name"><span class="name-cell">${d.name}</span>${d.isNew ? '<span class="new-badge">新</span>' : ''}</td>
+      <td class="col-date date-cell">${d.date}</td>
+      <td class="col-sum sum-cell">${d.summary}</td>
+      <td class="col-link"><a class="link-btn" href="${d.url}" target="_blank" rel="noopener">前往 →</a></td>
+    </tr>
+  `).join("");
+  document.getElementById("result-count").textContent = `顯示 ${filtered.length} 筆`;
+}
+
+// Init
+document.getElementById("total-count").textContent = data.length;
+buildCatCards();
+applyFilters();
+</script>
+</body>
+</html>
